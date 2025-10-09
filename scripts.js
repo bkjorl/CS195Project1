@@ -1,8 +1,10 @@
 // ===== GAME STATE VARIABLES =====
 let player1, player2;
 let currentPlayer = 1;
-const tileids = ["tile1", "tile2", "tile3", "tile4", "tile5", "tile6", "tile7", "tile8", "tile9"];
+const tileids = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
 let board = ['', '', '', '', '', '', '', '', '']
+let currentTile = 0;
+let currentTileIndex = 0;
 let gameOver = false;   
 
 
@@ -54,11 +56,33 @@ document.addEventListener('DOMContentLoaded', function() {
     
     logDebug("🎮 Game initialized successfully!", 'success');
 
-    while (gameOver === false) {
-        logDebug(`player ${currentPlayer}'s turn`);
-        gameTurn();
-    }
+    //W3 Schools and chatGpt were used to help understand and debug this event listener
+    tiles.forEach(tile => {
+        tile.addEventListener("click", click);
+    });
+
 });
+
+function click(event) {
+    //W3 Schools and chatGpt were used to help understand and debug this part of the function
+    currentTile = event.target.id;
+    currentTileIndex = tileids.indexOf(currentTile);
+    logDebug(`Clicked ${currentTile}`);
+    logDebug(`${currentTile} has an index of ${currentTileIndex}`);
+
+
+    if (gameOver == true) {
+        logDebug('game is over, please refresh to start new game');
+        return;
+    }
+    else if (board[currentTileIndex]) {
+        logDebug('this tile has already been filled please pick a different one');
+        return;
+    }
+    else {
+        gameTurn()
+    }
+}
 
 function gameTurn() {
     if (currentPlayer == 1) {
@@ -66,14 +90,16 @@ function gameTurn() {
         fillTile("X");
         logDebug("player 1's turn is finished.");
         checkWin("X");
-        currentPlayer += 1;
+        checkTie();
+        currentPlayer = 2;
     }
     else if (currentPlayer == 2) {
         logDebug("player 2 has been picked");
         fillTile("O");
         logDebug("player 2's turn is finished.");
-        checkWin("X");
-        currentPlayer -= 1;
+        checkWin("o");
+        checkTie();
+        currentPlayer = 1;
     }
     else {
         logDebug(`currentPlayer is ${currentPlayer}, please fix`, 'warning');
@@ -81,110 +107,55 @@ function gameTurn() {
 };
 
 function fillTile(symbol) {
-    let tileid = getTileId();
-
-    logDebug(`player ${currentPlayer}'s turn is taking place`);
-    board[tileid] = symbol;
+    let tileid = currentTile;
+    logDebug(`player ${currentPlayer} picked ${tileid}`);
+    board[currentTileIndex] = symbol;
+    logDebug(`current board: ${board}`);
 };
 
 function checkWin(symbol) {
     logDebug(`checking to see if ${currentPlayer} has won`);
     //three in a row horizontally
     for (let id = 0; i < 10; id++) {
-        logDebug(`checking for horizontal win`);
-        if (board[id] == board[id + 1] && board[id] == board[id + 2]) {
-            board[id].classList.add('correct'); //fix name
-            board[id + 1].classList.add('correct'); //fix name
-            board[id + 2].classList.add('correct'); //fix name
-            logdebug(`${currentPlayer} has won horizontally`);
-            gameOver = true;
-        } 
-        //checking for vertical win
-        else if (board[id] < 4 && board[id] == board[id + 3] && board[id] == board[id + 6]) {
-            board[id].classList.add('correct'); //fix name
-            board[id + 3].classList.add('correct'); //fix name
-            board[id + 6].classList.add('correct'); //fix name
-            logDebug(`${currentPlayer} has won vertically`);
-            gameOver = true;
-        }
-        
-        //checking for left to right diagonal win
-        else if (board[id] == 0 && board[id] == board[id + 4] && board[id] == board[id + 8]) {
-            board[id].classList.add('correct'); //fix name
-            board[id + 4].classList.add('correct'); //fix name
-            board[id + 8].classList.add('correct'); //fix name
-            logDebug(`${currentPlayer} has won vertically`);
-            gameOver = true;
-        }
+        if (board.indexOf(id) == symbol) {
+            logDebug(`checking for horizontal win`);
+            if (board.indexOf(id) == board[id + 1] && board[id] == board[id + 2]) {
+                tileids[id].classList.add('correct'); //fix name
+                tileids[id + 1].classList.add('correct'); //fix name
+                tileids[id + 2].classList.add('correct'); //fix name
+                logdebug(`${currentPlayer} has won horizontally`);
+                gameOver = true;
+            } 
+            //checking for vertical win
+            else if (board[id] < 4 && board[id] == board[id + 3] && board[id] == board[id + 6]) {
+                tileids[id].classList.add('correct'); //fix name
+                tileids[id + 3].classList.add('correct'); //fix name
+                tileids[id + 6].classList.add('correct'); //fix name
+                logDebug(`${currentPlayer} has won vertically`);
+                gameOver = true;
+            }
+            
+            //checking for left to right diagonal win
+            else if (board[id] == 0 && board[id] == board[id + 4] && board[id] == board[id + 8]) {
+                tileids[id].classList.add('correct'); //fix name
+                tileids[id + 4].classList.add('correct'); //fix name
+                tileids[id + 8].classList.add('correct'); //fix name
+                logDebug(`${currentPlayer} has won vertically`);
+                gameOver = true;
+            }
 
-        //checking for right to left diagonal win
-        else if (board[id] == 2 && board[id] == board[id + 2] && board[id] == board[id + 4]) {
-            board[id].classList.add('correct'); //fix name
-            board[id + 2].classList.add('correct'); //fix name
-            board[id + 4].classList.add('correct'); //fix name
-            logDebug(`${currentPlayer} has won vertically`);
-            gameOver = true;
+            //checking for right to left diagonal win
+            else if (board[id] == 2 && board[id] == board[id + 2] && board[id] == board[id + 4]) {
+                board[id].classList.add('correct'); //fix name
+                board[id + 2].classList.add('correct'); //fix name
+                board[id + 4].classList.add('correct'); //fix name
+                logDebug(`${currentPlayer} has won vertically`);
+                gameOver = true;
+            }
         }
     }
-    //three in a row vertically
-    //three in a row diagonally
 };
 
-// used W3 Schools and Chatgpt to help understand and make this event listener
-function getTileId() {
-    tileids.forEach(id => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.addEventListener("click", (event) => {
-                logDebug(`Clicked ${id}`);
-                return tileids.index[id];
-            });
-        };
-    });
-};
+function checkTie() {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// TODO: Add keyboard event listener
-document.addEventListener("keydown", (event) => {
-
-    if (gameOver === true) {
-        logDebug("Game is finished. No more guesses can be made", 'info')
-
-    } else if (gameOver === false) {
-        const key = event.key.toUpperCase();
-
-        if (key.length === 1 && key >= 'A' && key <= 'Z') {
-            logDebug("Valid letter!", 'info');
-            addLetter(key)
-        } else if (key === "BACKSPACE") {
-            logDebug("backspace pressed", 'info');
-            deleteLetter()
-
-        } else if (key === "ENTER") {
-            logDebug("enter pressed", 'info');
-            submitGuess()
-        } else {
-            logDebug("please enter a letter, backspace, or enter", 'error');
-        } 
-        logDebug("A key was pressed:", event.key);
-    }
-});   
+}
