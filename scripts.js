@@ -88,7 +88,44 @@ function fillTile(symbol) {
 };
 
 function checkWin(symbol) {
+    logDebug(`checking to see if ${currentPlayer} has won`);
     //three in a row horizontally
+    for (let id = 0; i < 10; id++) {
+        logDebug(`checking for horizontal win`);
+        if (board[id] == board[id + 1] && board[id] == board[id + 2]) {
+            board[id].classList.add('correct'); //fix name
+            board[id + 1].classList.add('correct'); //fix name
+            board[id + 2].classList.add('correct'); //fix name
+            logdebug(`${currentPlayer} has won horizontally`);
+            gameOver = true;
+        } 
+        //checking for vertical win
+        else if (board[id] < 4 && board[id] == board[id + 3] && board[id] == board[id + 6]) {
+            board[id].classList.add('correct'); //fix name
+            board[id + 3].classList.add('correct'); //fix name
+            board[id + 6].classList.add('correct'); //fix name
+            logDebug(`${currentPlayer} has won vertically`);
+            gameOver = true;
+        }
+        
+        //checking for left to right diagonal win
+        else if (board[id] == 0 && board[id] == board[id + 4] && board[id] == board[id + 8]) {
+            board[id].classList.add('correct'); //fix name
+            board[id + 4].classList.add('correct'); //fix name
+            board[id + 8].classList.add('correct'); //fix name
+            logDebug(`${currentPlayer} has won vertically`);
+            gameOver = true;
+        }
+
+        //checking for right to left diagonal win
+        else if (board[id] == 2 && board[id] == board[id + 2] && board[id] == board[id + 4]) {
+            board[id].classList.add('correct'); //fix name
+            board[id + 2].classList.add('correct'); //fix name
+            board[id + 4].classList.add('correct'); //fix name
+            logDebug(`${currentPlayer} has won vertically`);
+            gameOver = true;
+        }
+    }
     //three in a row vertically
     //three in a row diagonally
 };
