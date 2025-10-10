@@ -5,15 +5,12 @@
     box-sizing: border-box;
 }
 
-body {
-    font-family: Arial, sans-serif;
-    background-color: #ffffff;
-    min-height: 100vw;
-    padding: 20px;
-    color: #121212;
-    display: grid;
+/*Title display*/
+.title-container {
+    display: flex;
     justify-content: center;
     align-items: center; 
+    max-width: 80vw;
 }
 
 header h1 {
@@ -21,59 +18,115 @@ header h1 {
     font-size: 2.5rem;
     font-weight: bold;
     border-bottom: 1px solid #d3d6da;
-    margin-bottom: 30px;
-    padding-bottom: 15px;
+    margin-bottom: 1vh;
+    padding-bottom: 2vh;
 }
 
-/*game board display*/
+p {
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 5vh;
+    max-width: 60vw;
+}
+
+.title-container button {
+    display: flex;
+    height: min(6vh, 6vw);
+    width: min(32vh, 32vw);
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    font-size: 1rem;
+    padding-top: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: block;
+}
+
+.title-container button:hover {
+    background-color: #5a6268;
+}
+
+.button {
+    display: flex;
+    height: min(8vh, 8vw);
+    width: min(32vh, 32vw);
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    background-color: #6c757d;
+    color: white;
+    border: none;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-left: 3vw;
+    margin-right: 3vw;
+}
+
+.button:hover {
+    background-color: #5a6268;
+}
+
+/*Game Board Display*/
+body {
+    font-family: Arial, sans-serif;
+    background-color: #ffffff;
+    min-height: 50vw;
+    padding: 20px;
+    color: #121212;
+    display: grid;
+    justify-content: center;
+    align-items: center; 
+    gap: 2vh;
+}
+
 .game-container {
-    max-width: 100vw;
-    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center; 
+    max-width: 80vh;
 }
 
 /*chatGPT was used to help make the sizing responsive*/
 .game-board {
     display: grid;
+    justify-content: center;
+    align-items: center; 
+    
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
-    width: min(90vw, 90vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
-    height: min(90vw, 90vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
-    justify-content: center;
-    align-items: center;
+    width: min(62vw, 62vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
+    height: min(62vw, 62vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
+    
     gap: 1vh;
     background-color: black;
 }
 
 .tile {
+    width: min(20vw, 20vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
+    height: min(20vw, 20vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
     
-    width: min(30vw, 30vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
-    height: min(30vw, 30vh); /*chatGPT was used to help make the sizing responsive without distorting the grid*/
     display: grid;
     justify-content: center;
     align-items: center;
+
     background-color: #ffffff;
-    font-size: clamp(1rem, 25vmin ,15rem); /*chatGPT was used to help make the sizing responsive*/
+    font-size: clamp(1rem, 15vmin ,10rem); /*chatGPT was used to help make the sizing responsive*/
     font-weight: bold;
     text-transform: uppercase;
 }
 
-/* Tile states - alter*/
-.tile.filled {
-    border-color: #565758;
-    animation: pop 0.1s ease-in-out;
-}
-
-.tile.correct {
+/* Tile Win state*/
+.tile.win {
     background-color: #6aaa64;
-    border-color: #6aaa64;
-    color: white;
 }
 
-/*delete?*/
-@keyframes pop {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
+.tile.tie {
+    background-color: #9b9b9b;
 }
 
 /* Testing Area Styles: Same as Wordle game*/
@@ -143,14 +196,11 @@ header h1 {
     background-color: #f8d7da;
 }
 
-@keyframes slideIn {
-    from { opacity: 0; transform: translateX(-10px); }
-    to { opacity: 1; transform: translateX(0); }
-}
-
 footer {
+    display: flex;
     text-align: center;
     font-size: 0.9rem;
     color: #6e6e6e;
     margin-top: 20px;
+    justify-content: center;
 }

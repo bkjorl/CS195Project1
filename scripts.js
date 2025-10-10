@@ -1,5 +1,4 @@
 // ===== GAME STATE VARIABLES =====
-let player1, player2;
 let currentPlayer = 1;
 const tileids = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
 let board = ['', '', '', '', '', '', '', '', '']
@@ -63,11 +62,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
 });
 
+function timing() {setTimeout(() => {
+    if (gameOver == false) {
+        logDebug(`Player ${currentPlayer} has lost as they timed out, the other player wins`)
+    }
+        gameOver = true;
+}, 5000)
+}
+
 function click(event) {
     //W3 Schools and chatGpt were used to help understand and debug this part of the function
     currentTile = event.target;
     currentTileIndex = tileids.indexOf(currentTile.id);
-    logDebug(`Clicked ${currentTile.id}`);
+    logDebug(`Player ${currentPlayer} Clicked tile`);
 
 
     if (gameOver == true) {
@@ -86,98 +93,81 @@ function click(event) {
 
 function gameTurn() {
     if (currentPlayer == 1) {
-        logDebug("player 1 has been picked");
+        logDebug("player 1's turn");
         fillTile("X");
         checkWinEnd("X");
+        timing();
         currentPlayer = 2;
     }
     else if (currentPlayer == 2) {
-        logDebug("player 2 has been picked");
+        logDebug("player 2's turn");
         fillTile("O");
         checkWinEnd("O");
-
+        timing();
         currentPlayer = 1;
     }
-    else {
-        logDebug(`currentPlayer is ${currentPlayer}, please fix`, 'warning');
-    }
-    return;
 };
 
 function fillTile(symbol) {
-    let tileid = currentTile;
-    logDebug(`player ${currentPlayer} picked ${tileid}`);
+    logDebug(`player ${currentPlayer} picked tile${currentTile.id}`);
     currentTile.textContent = symbol;
     board[currentTileIndex] = symbol;
     logDebug(`current board: ${board}`);
     return;
 };
 
+//chatGPT was used to help simplify and get .tile.win and .tile.tie to work logically
 function checkWinEnd(symbol) {
-    let tieCount = 0;
     logDebug(`checking to see if player ${currentPlayer} has won`);
-    logDebug(`checking for win`);
-    
-    for (let i = 0; i < 9; i++) {
-        if (board[i] == symbol) {
-            //three in a row horizontally
-            if (i == 0 || i == 3 || i == 6) {
-                if (board[i] == board[i + 1] && board[i] == board[i + 2]) {
-                    //tiles[id].classList.add('correct'); //fix name
-                    //tiles[id + 1].classList.add('correct'); //fix name
-                    //tiles[id + 2].classList.add('correct'); //fix name
-                    logDebug(`${currentPlayer} has won horizontally`);
-                    gameOver = true;
-                    return;
-                } 
-            }
+    const horizontalWins = [[0, 1, 2], [3, 4, 5], [6, 7, 8]];
+    const verticalWins = [[0, 3, 6], [1, 4, 7], [2, 5, 8]];
+    const diagonalWins = [[0, 4, 8], [2, 4, 6]];
 
-            else if (i < 3) {
-            //checking for vertical win
-                if (board[i] == board[i + 3] && board[i] == board[i + 6]) {
-                    //tiles[id].classList.add('correct'); //fix name
-                    //tiles[id + 3].classList.add('correct'); //fix name
-                    //tiles[id + 6].classList.add('correct'); //fix name
-                    logDebug(`${currentPlayer} has won vertically`);
-                    gameOver = true;
-                    return;
-                }
+    if (checkWin(symbol, horizontalWins, "horizontally")) {
+        return;
+    } else if (checkWin(symbol, verticalWins, "vertically")) {
+        return;
+    } else if (checkWin(symbol, diagonalWins, "diagonally")) {
+        return;
+    } else if (gameOver == false && !board.includes('')) {
+        for (let i = 0; i < 9; i++) {
+            tiles[i].classList.add('tie')
             }
-
-            else if (i == 0) {
-            //checking for left to right diagonal win
-                if (board[0] == board[4] && board[0] == board[8]) {
-                    //tiles[0].classList.add('correct'); //fix name
-                    //tiles[4].classList.add('correct'); //fix name
-                    //tiles[8].classList.add('correct'); //fix name
-                    logDebug(`${currentPlayer} has won diagonally`);
-                    gameOver = true;
-                    return;
-                }
-            }
-
-            else if (i == 2) {
-                //checking for right to left diagonal win
-                if (board[2] == board[4] && board[i] == board[6]) {
-                    //tiles[2].classList.add('correct'); //fix name
-                    //tiles[4].classList.add('correct'); //fix name
-                    //tiles[6].classList.add('correct'); //fix name
-                    logDebug(`${currentPlayer} has won diagonally`);
-                    gameOver = true;
-                    return;
-                }
-            }
-            
-        }
-        if (board[i] == '') {
-            tieCount +=1
-            logDebug(`open spaces: ${tieCount}`);
-        } 
-    }
-    if (tieCount == 0) {
         logDebug(`game has ended in a tie`);
         gameOver = true;
+        return;
     }
-
     return;
 };
+
+
+function checkWin(symbol, winArray, winType) {
+    for (let i = 0; i < winArray.length; i++) {
+        let testArray = winArray[i];
+        if (board[testArray[0]] == symbol && board[testArray[1]] == symbol && board[testArray[2]] == symbol) {
+            logDebug(`${currentPlayer} has won ${winType}`, 'success');
+            tiles[testArray[0]].classList.add('win');
+            tiles[testArray[1]].classList.add('win');
+            tiles[testArray[2]].classList.add('win');
+
+            logDebug(`game over`, 'success');
+            gameOver = true;
+            return;
+        }
+    }
+}
+
+function gameReset() {
+    logDebug(`game has been reset`, 'success')
+    currentPlayer = 1;
+    board = ['', '', '', '', '', '', '', '', '']
+    currentTile = 0;
+    currentTileIndex = 0;
+    gameOver = false;  
+
+    for (let i = 0; i < 9; i++) {
+        tiles[i].textContent = '';
+        tiles[i].classList.remove('win');
+        tiles[i].classList.remove('tie');
+    }
+}
